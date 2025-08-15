@@ -5,7 +5,6 @@ import tempfile
 import custom_speech_recognition as sr
 import io
 from datetime import timedelta
-import pyaudiowpatch as pyaudio
 from heapq import merge
 
 PHRASE_TIMEOUT = 3.05
@@ -118,11 +117,19 @@ class AudioTranscriber:
             f.write(wav_data.read())
 
     def process_speaker_data(self, data, temp_file_name):
+        """
+        Write speaker audio data to *temp_file_name* as a WAV file.
+
+        The sample-width is derived from `audio_sources['Speaker']['sample_width']`
+        if present; otherwise we assume 16-bit (2 bytes).  This avoids importing
+        platform-specific audio libraries just to query the sample width.
+        """
         with wave.open(temp_file_name, 'wb') as wf:
-            wf.setnchannels(self.audio_sources["Speaker"]["channels"])
-            p = pyaudio.PyAudio()
-            wf.setsampwidth(p.get_sample_size(pyaudio.paInt16))
-            wf.setframerate(self.audio_sources["Speaker"]["sample_rate"])
+            src_info = self.audio_sources["Speaker"]
+            wf.setnchannels(src_info["channels"])
+            # Default to 2 bytes (16-bit) if sample_width is missing.
+            wf.setsampwidth(src_info.get("sample_width", 2))
+            wf.setframerate(src_info["sample_rate"])
             wf.writeframes(data)
 
     def update_transcript(self, who_spoke, text, time_spoken):
