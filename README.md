@@ -81,6 +81,47 @@ For a more better and faster version that also works with most languages, use:
 python main.py --api
 ```
 
+### 🍏 Running on macOS
+
+Ecoute now ships with native macOS support.  
+The capture backend is selected automatically:
+
+| macOS version | System-audio backend | Extra permission(s) |
+|---------------|---------------------|---------------------|
+| 12 Monterey → latest | ScreenCaptureKit | “Screen Recording” + “Microphone” |
+| < 12 (Big Sur, Catalina …) | BlackHole 2ch loop-back | none (aside from installing BlackHole and creating a Multi-Output Device) |
+
+1. **Install FFmpeg**  
+   ```bash
+   brew install ffmpeg
+   ```
+2. **(macOS < 12 only) Install BlackHole 2 ch**  
+   ```bash
+   brew install --cask blackhole-2ch
+   ```  
+   • Open *Audio MIDI Setup* → press “+” → *Create Multi-Output Device*  
+   • Tick your real speakers / headphones **and** “BlackHole 2ch”  
+   • Set the Multi-Output Device as the system default output.
+
+3. **Create / activate a Python venv** and `pip install -r requirements.txt`.
+
+4. **Run Ecoute**
+   ```bash
+   # environment variable avoids hard-coding keys in repo
+   OPENAI_API_KEY="sk-…" \
+   python main.py --engine api --capture both
+   ```
+
+Command-line flags:
+
+* `--capture {system|mic|both}` – what to capture (default `both`).  
+* `--engine  {api|local}`      – transcription backend (default `api`).  
+* `--vad     {on|off}`         – WebRTC VAD gating (default `on`).  
+
+Notes:  
+• Local (`--engine local`) loads *faster-whisper* + *torch*. On macOS Catalina (10.15) official CPU wheels are unavailable; you will be prompted before installation.  
+• Grant **Microphone** permission on first launch. If you are on macOS 12 + you will also be prompted for **Screen Recording** permission the first time system-audio capture starts.
+
 Upon initiation, Ecoute will begin transcribing your microphone input and speaker output in real-time. Please note that it might take a few seconds for the system to warm up before the transcription becomes real-time.
 
 The --api flag will use the whisper api for transcriptions. This significantly enhances transcription speed and accuracy, and it works in most languages (rather than just English without the flag). It's expected to become the default option in future releases. However, keep in mind that using the Whisper API will consume more OpenAI credits than using the local model. This increased cost is attributed to the advanced features and capabilities that the Whisper API provides. Despite the additional expense, the substantial improvements in speed and transcription accuracy may make it a worthwhile investment for your use case.
@@ -94,6 +135,10 @@ While Ecoute provides real-time transcription and response suggestions, there ar
 **Whisper Model**: If the --api flag is not used, we utilize the 'tiny' version of the Whisper ASR model, due to its low resource consumption and fast response times. However, this model may not be as accurate as the larger models in transcribing certain types of speech, including accents or uncommon words.
 
 **Language**: If you are not using the --api flag the Whisper model used in Ecoute is set to English. As a result, it may not accurately transcribe non-English languages or dialects. We are actively working to add multi-language support to future versions of the program.
+
+**macOS support**:  
+* System-audio capture on macOS < 12 requires the BlackHole virtual device and the Multi-Output setup described above.  
+* Local engine on macOS 10.15 is unsupported unless you build PyTorch manually.
 
 ## 📖 License
 

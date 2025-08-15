@@ -4,5 +4,15 @@ Wave
 openai
 customtkinter
 PyAudioWPatch
+# The line below installs a CUDA-enabled torch wheel (Windows/Linux).  
+# macOS users can ignore the extra-index-url portion or rely on the default
+# CPU wheel that pip selects automatically.
 torch>=2.2.0 --extra-index-url https://download.pytorch.org/whl/cu121 --no-cache-dir
 ctranslate2==3.24.0
+
+# --- macOS audio capture & VAD ---
+sounddevice
+webrtcvad
+pyobjc
+pyobjc-framework-AVFoundation
+pyobjc-framework-ScreenCaptureKit
